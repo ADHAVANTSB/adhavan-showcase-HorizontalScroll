@@ -1,6 +1,14 @@
 import Portfolio from "@/components/Portfolio";
 import { sections, type SectionId } from "@/lib/content";
 
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return sections.map((section) => ({
+    section: section.href === "/" ? [] : [section.href.slice(1)],
+  }));
+}
+
 function sectionFromSlug(slug?: string): SectionId {
   const href = `/${slug ?? ""}`;
   return sections.find((section) => section.href === href)?.id ?? "overview";

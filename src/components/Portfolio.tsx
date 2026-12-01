@@ -121,17 +121,23 @@ const contactIcons: Record<string, ComponentType<BrandIconProps>> = {
   phone: Phone,
 };
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const sectionPath: Record<SectionId, string> = {
-  overview: "/",
-  "tech-stack": "/tech-stack",
-  projects: "/projects",
-  experience: "/experience",
-  contact: "/contact",
+  overview: `${basePath}/`,
+  "tech-stack": `${basePath}/tech-stack`,
+  projects: `${basePath}/projects`,
+  experience: `${basePath}/experience`,
+  contact: `${basePath}/contact`,
 };
 
 function sectionFromPath(pathname: string): SectionId {
   const clean = pathname.replace(/\/+$/, "") || "/";
-  const found = sections.find((section) => section.href === clean);
+  const relative =
+    basePath && (clean === basePath || clean.startsWith(`${basePath}/`))
+      ? clean.slice(basePath.length) || "/"
+      : clean;
+  const found = sections.find((section) => section.href === relative);
   return found?.id ?? "overview";
 }
 
@@ -206,7 +212,7 @@ function Header({ onNavigate }: { onNavigate: (id: SectionId) => void }) {
             aria-label="Go to contact"
           >
             <Image
-              src="/adhavan-avatar.jpg"
+              src={`${basePath}/adhavan-avatar.jpg`}
               alt="Adhavan T S B"
               fill
               sizes="40px"
@@ -244,7 +250,7 @@ function DockNav({
             <a
               key={section.id}
               className={`dock-link ${isActive ? "is-active" : ""}`}
-              href={section.href}
+              href={sectionPath[section.id]}
               onClick={(event) => {
                 event.preventDefault();
                 onNavigate(section.id);
@@ -279,7 +285,7 @@ function MobileTabs({
           <a
             key={section.id}
             className={`mobile-tab ${isActive ? "is-active" : ""}`}
-            href={section.href}
+            href={sectionPath[section.id]}
             onClick={(event) => {
               event.preventDefault();
               onNavigate(section.id);
@@ -511,7 +517,7 @@ function OverviewPanel({ onDetails }: { onDetails: (project: Project) => void })
         <Reveal className="portrait-wrap" index={2}>
           <div className="portrait-glow" aria-hidden="true" />
           <Image
-            src="/adhavan-cutout.png"
+            src={`${basePath}/adhavan-cutout.png`}
             alt="Adhavan T S B"
             fill
             priority
