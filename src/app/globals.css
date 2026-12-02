@@ -1751,6 +1751,10 @@ img {
     padding-top: 4px;
   }
 
+  #panel-experience .panel-inner {
+    padding-bottom: 0;
+  }
+
   .hero-grid {
     padding-bottom: 12px;
   }

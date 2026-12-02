@@ -1091,26 +1091,61 @@ export default function Portfolio({ initialSection }: { initialSection: SectionI
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!desktop.matches || event.defaultPrevented) return;
+      if (event.defaultPrevented) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (document.querySelector("dialog[open]")) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
 
-      if (event.key === "PageDown" || event.key === "ArrowRight") {
+      if (event.key === "PageDown" || event.key === "ArrowRight" || event.key === "ArrowDown") {
         event.preventDefault();
         goToStep(1);
-      } else if (event.key === "PageUp" || event.key === "ArrowLeft") {
+      } else if (event.key === "PageUp" || event.key === "ArrowLeft" || event.key === "ArrowUp") {
         event.preventDefault();
         goToStep(-1);
       }
     };
 
+    let touchStart: { x: number; y: number } | null = null;
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1 || document.querySelector("dialog[open]")) {
+        touchStart = null;
+        return;
+      }
+      touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    };
+
+    const onTouchEnd = (event: TouchEvent) => {
+      if (!touchStart || event.changedTouches.length !== 1) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - touchStart.x;
+      const dy = touch.clientY - touchStart.y;
+      touchStart = null;
+
+      if (Math.abs(dy) < 60 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+
+      const direction: 1 | -1 = dy < 0 ? 1 : -1;
+      const scroller = document.querySelector<HTMLElement>(
+        `#panel-${activeRef.current} .panel-scroll`,
+      );
+      const atTop = !scroller || scroller.scrollTop <= 0;
+      const atBottom =
+        !scroller || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
+      if ((direction === 1 && !atBottom) || (direction === -1 && !atTop)) return;
+
+      goToStep(direction);
+    };
+
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
       if (wheelIdle.current) clearTimeout(wheelIdle.current);
       if (wheelLockTimer.current) clearTimeout(wheelLockTimer.current);
     };
